@@ -18,6 +18,8 @@
 
 [API 문서](https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/Speech-Recognition)
 
+플러그인은 각 발화 구간이 완료될 때까지 기다리고 Base64 인코딩 후 MiMo의 10 MB 한도를 확인합니다. 잘린 결과는 실패로 표시합니다.
+
 ## 동작 확인
 
 KIGTTS의 음성 인식 설정에서 클라우드 음성 인식을 선택합니다. 실시간 자막을 열고 선택한 언어로 짧은 문장을 말합니다.

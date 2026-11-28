@@ -18,6 +18,8 @@
 
 [接口文档](https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/Speech-Recognition)
 
+插件会等待每段识别完成，并检查 Base64 编码后的请求是否超过 MiMo 的 10 MB 限制。若服务端截断了识别结果，该段会报告失败。
+
 ## 试一次
 
 在 KIGTTS 的「语音识别」中选用云端语音识别，打开聆听字幕，用所选语言说一句短句。

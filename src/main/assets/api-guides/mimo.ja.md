@@ -18,6 +18,8 @@
 
 [API リファレンス](https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/Speech-Recognition)
 
+プラグインは区間ごとの結果を待ち、Base64 エンコード後の音声が MiMo の 10 MB 制限を超えないか確認します。途中で切れた結果は失敗として表示します。
+
 ## 動作確認
 
 KIGTTS の音声認識設定でクラウド音声認識を選びます。聴き取り字幕を開き、選んだ言語で短い文を話します。

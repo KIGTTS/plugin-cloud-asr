@@ -43,6 +43,17 @@ class CloudAsrProtocolsTest {
         assertEquals("你好，MiMo", CloudAsrProtocols(transport).recognize(account, audio, "en-US"))
     }
 
+    @Test fun mimoDoesNotShowATruncatedResponseAsAFinalSentence() = runTest {
+        val account = config(CloudAsrProvider.MIMO).copy(apiSecret = "", language = "auto")
+        val transport = FakeTransport { response("""{"choices":[{"finish_reason":"length","message":{"content":"不完整"}}]}""") }
+        try {
+            CloudAsrProtocols(transport).recognize(account, audio, "zh-CN")
+            fail("Truncated sentence should be rejected")
+        } catch (error: EngineException) {
+            assertEquals(EngineError.INFERENCE, error.code)
+        }
+    }
+
     @Test fun tc3MatchesIndependentFixtureAndHashesTheExactBody() {
         val body = """{"Limit":1,"Filters":[{"Values":["unnamed"],"Name":"instance-name"}]}""".toByteArray()
         val headers = SpeechSigning.tencent("https://cvm.tencentcloudapi.com", "cvm", "DescribeInstances", "2017-03-12", "test-key", "test-secret", body, time)

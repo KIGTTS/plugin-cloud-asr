@@ -18,6 +18,8 @@ The default URL is `https://api.xiaomimimo.com/v1/chat/completions` and the mode
 
 [API reference](https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/Speech-Recognition)
 
+The plugin waits for each segment to finish and checks MiMo’s 10 MB limit on Base64-encoded input. A truncated transcript is reported as a failed segment.
+
 ## Run a quick test
 
 Select Cloud Speech Recognition in KIGTTS Speech Recognition settings. Open live captions and say a short sentence in the selected language.
