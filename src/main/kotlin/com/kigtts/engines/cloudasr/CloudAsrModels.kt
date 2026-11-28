@@ -13,8 +13,10 @@ enum class CloudAsrProvider(val key: String, val label: String, val defaultEndpo
     AZURE("azure", "Azure", "https://eastasia.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1"),
     BAIDU("baidu", "百度云", "https://vop.baidu.com/server_api"),
     IFlytek("iflytek", "讯飞", "https://iat-api.xfyun.cn/v2/iat"),
-    DEEPSEEK("deepseek", "DeepSeek", "https://api.deepseek.com/v1/tools/asr");
+    DEEPSEEK("deepseek", "DeepSeek", "https://api.deepseek.com/v1/tools/asr"),
+    MIMO("mimo", "Xiaomi MiMo", "https://api.xiaomimimo.com/v1/chat/completions");
 
+    internal val apiKeyOnly get() = this == AZURE || this == DEEPSEEK || this == MIMO
     companion object { fun of(key: String) = entries.firstOrNull { it.key == if (key == "arzue") "azure" else key } ?: AZURE }
 }
 
@@ -27,11 +29,11 @@ data class CloudAsrConfig(
     val apiSecret: String = "",
     val appId: String = "",
     val model: String = "",
-    val language: String = "zh-CN",
+    val language: String = if (provider == CloudAsrProvider.MIMO) "auto" else "zh-CN",
     val enabled: Boolean = true,
 ) {
     val configured: Boolean get() = runCatching { validate() }.isSuccess && apiKey.isNotBlank() &&
-        (provider in setOf(CloudAsrProvider.AZURE, CloudAsrProvider.DEEPSEEK) || apiSecret.isNotBlank()) &&
+        (provider.apiKeyOnly || apiSecret.isNotBlank()) &&
         (provider !in listOf(CloudAsrProvider.ALIYUN, CloudAsrProvider.IFlytek) || appId.isNotBlank())
     fun validate() {
         val uri = try { URI(endpoint) } catch (_: java.net.URISyntaxException) {
@@ -39,6 +41,8 @@ data class CloudAsrConfig(
         }
         require(uri.scheme == "https" || provider == CloudAsrProvider.IFlytek && uri.scheme == "wss") { throw CloudSettingIssue("feedback.https", "接口地址必须使用 HTTPS") }
         require(!uri.host.isNullOrBlank() && uri.rawUserInfo == null && uri.rawFragment == null) { throw CloudSettingIssue("feedback.endpoint", "请输入有效的服务接口地址") }
+        if (provider == CloudAsrProvider.MIMO && language !in listOf("auto", "zh", "en"))
+            throw CloudSettingIssue("mimo.language", "MiMo 的语言代码可填写 auto、zh 或 en")
         require(name.length <= 100 && apiKey.length <= 4096 && apiSecret.length <= 4096 && appId.length <= 512 && model.length <= 256 && language.length <= 64) { throw CloudSettingIssue("feedback.too_long", "设置内容过长") }
     }
 }

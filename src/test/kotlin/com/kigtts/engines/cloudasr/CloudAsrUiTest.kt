@@ -32,7 +32,7 @@ class CloudAsrUiTest {
         assertEquals(CloudAsrProvider.AZURE, CloudAsrProvider.of("arzue"))
         for (provider in CloudAsrProvider.entries) {
             val config = CloudAsrConfig("a", provider, "a", provider.defaultEndpoint, apiKey = "key")
-            assertEquals(provider in setOf(CloudAsrProvider.AZURE, CloudAsrProvider.DEEPSEEK), config.configured)
+            assertEquals(provider in setOf(CloudAsrProvider.AZURE, CloudAsrProvider.DEEPSEEK, CloudAsrProvider.MIMO), config.configured)
             assertFalse(asrFields(config).any { it.key == "appId" } && provider == CloudAsrProvider.TENCENT)
         }
     }

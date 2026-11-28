@@ -76,5 +76,10 @@
   "feedback.aliyun": "알리바바 클라우드",
   "feedback.baidu": "바이두 클라우드",
   "feedback.iflytek": "아이플라이텍",
-  "feedback.batch_only": "이 서비스는 구간별 인식만 지원합니다"
+  "feedback.batch_only": "이 서비스는 구간별 인식만 지원합니다",
+  "guide.title": "API 연결 안내",
+  "guide.missing": "연결 안내가 없습니다",
+  "feedback.mimo": "Xiaomi MiMo",
+  "mimo.language_field": "언어 코드 (auto, zh 또는 en)",
+  "mimo.language": "MiMo의 언어 코드는 auto, zh 또는 en입니다"
 }

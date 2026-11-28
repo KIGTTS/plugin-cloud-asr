@@ -18,6 +18,7 @@ internal class CloudAsrProtocols(private val transport: SpeechTransport = OkSpee
             CloudAsrProvider.BAIDU -> baidu(config, audio, language)
             CloudAsrProvider.IFlytek -> xfyun(config, audio, language)
             CloudAsrProvider.DEEPSEEK -> deepSeekAsr(transport, config, audio)
+            CloudAsrProvider.MIMO -> mimoAsr(transport, config, audio)
         }
     }
     private suspend fun tencent(c: CloudAsrConfig, audio: PcmAudio, language: String): String {

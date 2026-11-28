@@ -76,5 +76,10 @@
   "feedback.aliyun": "Alibaba Cloud",
   "feedback.baidu": "Baidu AI Cloud",
   "feedback.iflytek": "iFLYTEK",
-  "feedback.batch_only": "このサービスは区間ごとの音声認識にのみ対応しています"
+  "feedback.batch_only": "このサービスは区間ごとの音声認識にのみ対応しています",
+  "guide.title": "API 接続ガイド",
+  "guide.missing": "接続ガイドはありません",
+  "feedback.mimo": "Xiaomi MiMo",
+  "mimo.language_field": "言語コード（auto、zh または en）",
+  "mimo.language": "MiMo の言語コードは auto、zh、en のいずれかです"
 }

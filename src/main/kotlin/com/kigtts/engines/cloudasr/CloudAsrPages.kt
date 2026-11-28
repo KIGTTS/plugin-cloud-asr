@@ -10,12 +10,13 @@ internal fun asrFields(c: CloudAsrConfig, copy: (String, String) -> String = { _
         CloudAsrProvider.TENCENT -> "SecretId"; CloudAsrProvider.ALIYUN -> "AccessKey ID"
         CloudAsrProvider.AZURE -> "Speech Key"; else -> "API Key"
     }, c.apiKey, true))
-    if (c.provider !in setOf(CloudAsrProvider.AZURE, CloudAsrProvider.DEEPSEEK)) add(AsrField("apiSecret", when (c.provider) {
+    if (!c.provider.apiKeyOnly) add(AsrField("apiSecret", when (c.provider) {
         CloudAsrProvider.TENCENT -> "SecretKey"; CloudAsrProvider.ALIYUN -> "AccessKey Secret"; else -> "Secret Key"
     }, c.apiSecret, true))
     if (c.provider in listOf(CloudAsrProvider.ALIYUN, CloudAsrProvider.IFlytek)) add(AsrField("appId", if (c.provider == CloudAsrProvider.ALIYUN) "AppKey" else "App ID", c.appId))
-    if (c.provider != CloudAsrProvider.DEEPSEEK) add(AsrField("language", copy("field.language", "语言代码"), c.language))
-    if (c.provider !in listOf(CloudAsrProvider.AZURE, CloudAsrProvider.ALIYUN, CloudAsrProvider.DEEPSEEK)) add(AsrField("model", when (c.provider) {
+    if (c.provider != CloudAsrProvider.DEEPSEEK) add(AsrField("language", if (c.provider == CloudAsrProvider.MIMO)
+        copy("mimo.language_field", "语言代码（auto、zh 或 en）") else copy("field.language", "语言代码"), c.language))
+    if (c.provider !in listOf(CloudAsrProvider.AZURE, CloudAsrProvider.ALIYUN, CloudAsrProvider.DEEPSEEK, CloudAsrProvider.MIMO)) add(AsrField("model", when (c.provider) {
         CloudAsrProvider.TENCENT -> copy("field.tencent", "识别模型（留空使用通用模型）")
         CloudAsrProvider.BAIDU -> copy("field.baidu", "模型 ID（留空使用普通话）")
         CloudAsrProvider.IFlytek -> copy("field.iflytek", "业务领域（留空使用 iat）")
@@ -25,7 +26,9 @@ internal fun asrFields(c: CloudAsrConfig, copy: (String, String) -> String = { _
 
 internal fun asrSettingsPage(settings: CloudAsrSettings, pageId: String, copy: (String, String) -> String = { _, fallback -> fallback }): PluginPage? {
     if (pageId == "settings") return PluginPage(pageId, copy("plugin.title", "云端语音识别"), listOf(
-        PageBlock.Group(copy("account.group", "服务账户"), listOf(PageBlock.Actions(listOf(PageAction("add", copy("account.add", "添加账户"), PluginIcon.ADD)))))
+        PageBlock.Group(copy("account.group", "服务账户"), listOf(
+            PageBlock.Actions(listOf(PageAction("add", copy("account.add", "添加账户"), PluginIcon.ADD))),
+            cloudApiGuideAction(copy)))
     ), header = ManagementItem("cloud-asr-header", copy("plugin.title", "云端语音识别"), copy("plugin.description", "选择云端服务识别语音"), PluginIcon.MIC, symbol = "cloud"),
         management = ManagementList("cloud-asr-services", settings.all().map { c -> ManagementItem(
             id = c.id, title = c.name, subtitle = if (!c.configured) copy("account.pending", "待配置") else if (c.provider == CloudAsrProvider.DEEPSEEK) copy("account.auto_lang", "自动识别语言") else c.language, icon = PluginIcon.MIC,
@@ -42,6 +45,7 @@ internal fun asrSettingsPage(settings: CloudAsrSettings, pageId: String, copy: (
     val fields = asrFields(c, copy)
     val (connection, recognition) = fields.partition { it.key !in listOf("language", "model") }
     return PluginPage(pageId, c.name, listOf(
+        cloudApiGuideAction(copy, c.provider),
         PageBlock.Group(copy("account.connections", "连接信息"), connection.map(::input)),
         PageBlock.Group(copy("account.options", "识别选项"), if (recognition.isEmpty()) listOf(PageBlock.Text(copy("account.auto_lang", "自动识别语言"))) else recognition.map(::input)),
         PageBlock.Group(copy("account.single", "账户"), listOf(PageBlock.Toggle(copy("account.enable", "启用账户"), c.enabled, "toggle/${asrEncode(c.id)}", icon = PluginIcon.MIC),

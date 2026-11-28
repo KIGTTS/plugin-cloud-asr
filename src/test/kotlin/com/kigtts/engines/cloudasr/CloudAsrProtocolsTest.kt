@@ -23,6 +23,26 @@ class CloudAsrProtocolsTest {
     private val audio = PcmAudio(byteArrayOf(1, 0, 2, 0))
     private fun config(provider: CloudAsrProvider) = CloudAsrConfig("account", provider, provider.label, provider.defaultEndpoint, "test-key", "test-secret", "test-app")
 
+    @Test fun mimoEncodesACompletedSegmentAsWavAndUsesTheSelectedLanguage() = runTest {
+        val account = config(CloudAsrProvider.MIMO).copy(apiSecret = "", language = "zh")
+        assertTrue(account.configured)
+        val transport = FakeTransport { request ->
+            assertEquals("https://api.xiaomimimo.com/v1/chat/completions", request.url)
+            assertEquals("test-key", request.headers["api-key"])
+            val body = JSONObject(requireNotNull(request.body).toString(Charsets.UTF_8))
+            assertEquals("mimo-v2.5-asr", body.getString("model"))
+            assertFalse(body.getBoolean("stream"))
+            assertEquals("zh", body.getJSONObject("asr_options").getString("language"))
+            val part = body.getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
+            assertEquals("input_audio", part.getString("type"))
+            val wave = part.getJSONObject("input_audio").getString("data")
+            assertTrue(wave.startsWith("data:audio/wav;base64,"))
+            assertArrayEquals(SpeechPcm.wav(audio), Base64.getDecoder().decode(wave.substringAfter(',')))
+            response("""{"choices":[{"message":{"content":"你好，MiMo"}}]}""")
+        }
+        assertEquals("你好，MiMo", CloudAsrProtocols(transport).recognize(account, audio, "en-US"))
+    }
+
     @Test fun tc3MatchesIndependentFixtureAndHashesTheExactBody() {
         val body = """{"Limit":1,"Filters":[{"Values":["unnamed"],"Name":"instance-name"}]}""".toByteArray()
         val headers = SpeechSigning.tencent("https://cvm.tencentcloudapi.com", "cvm", "DescribeInstances", "2017-03-12", "test-key", "test-secret", body, time)

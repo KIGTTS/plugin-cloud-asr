@@ -76,5 +76,10 @@
   "feedback.aliyun": "阿里云",
   "feedback.baidu": "百度云",
   "feedback.iflytek": "讯飞",
-  "feedback.batch_only": "此服务只支持分段识别"
+  "feedback.batch_only": "此服务只支持分段识别",
+  "guide.title": "API 接入指南",
+  "guide.missing": "暂无接入说明",
+  "feedback.mimo": "小米 MiMo",
+  "mimo.language_field": "语言代码（auto、zh 或 en）",
+  "mimo.language": "MiMo 的语言代码可填写 auto、zh 或 en"
 }

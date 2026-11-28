@@ -1,6 +1,8 @@
 package com.kigtts.engines.cloudasr
 
 import com.kigtts.plugin.api.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class CloudAsrPlugin : KigPlugin {
     override val descriptor = PluginDescriptor("engine.cloud-asr", "云端语音识别", "使用云端服务识别语音", version = "1.0.0", license = "MIT")
@@ -12,15 +14,26 @@ class CloudAsrPlugin : KigPlugin {
 
     private lateinit var settings: CloudAsrSettings
     private lateinit var engine: CloudAsrEngine
+    private lateinit var guides: CloudApiGuides
     override val asr: AsrEngine get() = engine
-    override suspend fun attach(environment: PluginEnvironment) { strings = PluginStrings.fromAssets(environment.assets); settings = CloudAsrSettings(environment.storage); engine = CloudAsrEngine(settings, copy = { key, fallback -> strings.text(key, environment.locale, fallback = fallback) }) }
+    override suspend fun attach(environment: PluginEnvironment) {
+        withContext(Dispatchers.IO) {
+            strings = PluginStrings.fromAssets(environment.assets)
+            settings = CloudAsrSettings(environment.storage)
+            guides = CloudApiGuides(environment)
+            engine = CloudAsrEngine(settings, copy = { key, fallback -> strings.text(key, environment.locale, fallback = fallback) })
+        }
+    }
     override val contributions get() = contributions(PluginContext("", ""))
     override fun contributions(context: PluginContext): PluginContributions {
         val copy = labels(context.locale)
         return PluginContributions(settingsEntries = listOf(
         SettingsEntry("cloud-asr", copy("plugin.title", "云端语音识别"), "settings", PluginIcon.MIC, "audio", copy("action.audio", "音频"), copy("plugin.summary", "管理云端识别账户"), 30)))
     }
-    override fun page(pageId: String, context: PluginContext) = asrSettingsPage(settings, pageId, labels(context.locale))
+    override fun page(pageId: String, context: PluginContext): PluginPage? {
+        val copy = labels(context.locale)
+        return guides.page(pageId, context.locale, copy) ?: asrSettingsPage(settings, pageId, copy)
+    }
 
     override suspend fun execute(actionId: String, context: PluginContext): PluginOutcome {
         val copy = labels(context.locale)
@@ -29,6 +42,9 @@ class CloudAsrPlugin : KigPlugin {
             fun id() = asrDecode(requireNotNull(p.getOrNull(1)))
             fun account() = settings.all().firstOrNull { it.id == id() } ?: throw LocalizedSettingIssue(copy("account.removed", "此账户已移除"))
             when (p[0]) {
+                "guides", "guide" -> if (guides.page(actionId, context.locale, copy) != null)
+                    PluginOutcome.OpenPluginPage(descriptor.id, actionId)
+                else PluginOutcome.Message(copy("guide.missing", "暂无接入说明"))
                 "provider" -> { account(); PluginOutcome.OpenPluginPage(descriptor.id, actionId) }
                 "add" -> if (p.size == 1) PluginOutcome.Menu(copy("action.choose_provider", "选择服务商"), CloudAsrProvider.entries.map { PageAction("add/${it.key}", it.displayName(copy), PluginIcon.MIC) })
                     else { val next = settings.add(CloudAsrProvider.of(p[1])); PluginOutcome.OpenPluginPage(descriptor.id, "provider/${asrEncode(next.id)}") }

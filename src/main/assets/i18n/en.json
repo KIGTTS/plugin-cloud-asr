@@ -76,5 +76,10 @@
   "feedback.aliyun": "Alibaba Cloud",
   "feedback.baidu": "Baidu AI Cloud",
   "feedback.iflytek": "iFLYTEK",
-  "feedback.batch_only": "This service recognizes one segment at a time"
+  "feedback.batch_only": "This service recognizes one segment at a time",
+  "guide.title": "API setup guide",
+  "guide.missing": "Guide unavailable",
+  "feedback.mimo": "Xiaomi MiMo",
+  "mimo.language_field": "Language code (auto, zh or en)",
+  "mimo.language": "Enter auto, zh or en for MiMo"
 }
