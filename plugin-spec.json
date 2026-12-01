@@ -17,5 +17,23 @@
   "permissionPurposes": {
     "asr-batch": "将你提交的整段录音转为文字。",
     "network": "将待识别的录音及账户凭据发送给你配置的云服务，获取文字结果。"
+  },
+  "permissionPurposeLocalizations": {
+    "en": {
+      "asr-batch": "Convert the full recording you submit to text.",
+      "network": "Send the recording and account credentials to your configured cloud service and retrieve its transcription."
+    },
+    "ja": {
+      "asr-batch": "送信した録音全体を文字に変換します。",
+      "network": "文字起こしのため、録音とアカウントの認証情報を設定済みのクラウドサービスに送信します。"
+    },
+    "ko": {
+      "asr-batch": "제출한 녹음 전체를 텍스트로 변환합니다.",
+      "network": "녹음과 계정 인증 정보를 사용자가 설정한 클라우드 서비스에 보내 텍스트 결과를 받습니다."
+    },
+    "zh-TW": {
+      "asr-batch": "將你提交的完整錄音轉成文字。",
+      "network": "將待辨識的錄音與帳戶驗證資料傳送至你設定的雲端服務，取得文字結果。"
+    }
   }
 }
